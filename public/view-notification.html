@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Notification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .nav-links {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .action-buttons {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-back {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-section {
+            margin-bottom: 30px;
+        }
+        
+        .info-row {
+            display: flex;
+            padding: 16px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            width: 200px;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        
+        .info-value {
+            color: #666;
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .info-value.empty {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .info-value.notification-id {
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .processed-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .processed-badge.true {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .processed-badge.false {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .importance-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .importance-badge.Important {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .importance-badge.Good-to-know {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .importance-badge.Not-relevant {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .importance-badge.Noise {
+            background: #f9fafb;
+            color: #6b7280;
+        }
+        
+        @media (max-width: 600px) {
+            .info-row {
+                flex-direction: column;
+            }
+            
+            .info-label {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Notification Details</h1>
+        <p class="subtitle">View notification information</p>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/notifications">Notifications</a>
+            <a href="/events">Events</a>
+            <a href="/employees">Employees</a>
+            <a href="/add-document">Add Document</a>
+            <a href="/view-documents">View Documents</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading notification data...</p>
+        </div>
+        
+        <div id="notification-info" style="display: none;">
+            <div class="action-buttons">
+                <a href="#" id="editBtn" class="btn btn-edit">Edit Notification</a>
+                <a href="/notifications" class="btn btn-back">Back to List</a>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-row">
+                    <div class="info-label">Notification ID</div>
+                    <div class="info-value notification-id" id="notification_id"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Event ID</div>
+                    <div class="info-value" id="event_id"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">User ID</div>
+                    <div class="info-value" id="user_id"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Text</div>
+                    <div class="info-value" id="text"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Importance</div>
+                    <div class="info-value" id="importance"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Classification Reason</div>
+                    <div class="info-value" id="classification_reason"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Processed</div>
+                    <div class="info-value" id="processed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Get notification_id from URL
+        const pathParts = window.location.pathname.split('/');
+        const notificationId = pathParts[pathParts.length - 1];
+        
+        // Load notification data
+        async function loadNotification() {
+            try {
+                const response = await fetch(`/notification/${notificationId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('notification_id').textContent = data.id || '-';
+                    document.getElementById('event_id').textContent = data.event_id || '-';
+                    document.getElementById('user_id').textContent = data.user_id || '-';
+                    document.getElementById('text').textContent = data.text || '-';
+                    
+                    const importanceEl = document.getElementById('importance');
+                    if (data.importance) {
+                        const importanceClass = data.importance.replace(/\s+/g, '-');
+                        importanceEl.innerHTML = `<span class="importance-badge ${importanceClass}">${data.importance}</span>`;
+                        importanceEl.classList.remove('empty');
+                    } else {
+                        importanceEl.textContent = 'No importance set';
+                        importanceEl.classList.add('empty');
+                    }
+                    
+                    const classificationReasonEl = document.getElementById('classification_reason');
+                    if (data.classification_reason) {
+                        classificationReasonEl.textContent = data.classification_reason;
+                        classificationReasonEl.classList.remove('empty');
+                    } else {
+                        classificationReasonEl.textContent = 'No classification reason provided';
+                        classificationReasonEl.classList.add('empty');
+                    }
+                    
+                    const processedEl = document.getElementById('processed');
+                    const processed = data.processed === true || data.processed === 'true';
+                    processedEl.innerHTML = processed 
+                        ? '<span class="processed-badge true">Yes</span>' 
+                        : '<span class="processed-badge false">No</span>';
+                    processedEl.classList.remove('empty');
+                    
+                    document.getElementById('editBtn').href = `/notifications/edit/${notificationId}`;
+                    
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('notification-info').style.display = 'block';
+                } else {
+                    document.getElementById('loading').style.display = 'none';
+                    showMessage('Error loading notification: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showMessage('Error loading notification: ' + error.message, 'error');
+            }
+        }
+        
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+        }
+        
+        // Load notification on page load
+        loadNotification();
+    </script>
+</body>
+</html>
+

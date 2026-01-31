@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Employee</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .nav-links {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .action-buttons {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-back {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .info-section {
+            margin-bottom: 30px;
+        }
+        
+        .info-row {
+            display: flex;
+            padding: 16px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            width: 200px;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        
+        .info-value {
+            color: #666;
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .info-value.empty {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 600px) {
+            .info-row {
+                flex-direction: column;
+            }
+            
+            .info-label {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Employee Details</h1>
+        <p class="subtitle">View employee information</p>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/employees">Employees</a>
+            <a href="/add-document">Add Document</a>
+            <a href="/view-documents">View Documents</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading employee data...</p>
+        </div>
+        
+        <div id="employee-info" style="display: none;">
+            <div class="action-buttons">
+                <a href="#" id="editBtn" class="btn btn-edit">Edit Employee</a>
+                <a href="/employees" class="btn btn-back">Back to List</a>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-row">
+                    <div class="info-label">Employee ID</div>
+                    <div class="info-value" id="employee_id"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Name</div>
+                    <div class="info-value" id="name"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Role</div>
+                    <div class="info-value" id="role"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Level</div>
+                    <div class="info-value" id="level"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Department</div>
+                    <div class="info-value" id="department"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Slack User ID</div>
+                    <div class="info-value" id="slack_user_id"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Background Information</div>
+                    <div class="info-value" id="background_info"></div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">History with Company</div>
+                    <div class="info-value" id="history_with_company"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Get employee_id from URL
+        const pathParts = window.location.pathname.split('/');
+        const employeeId = pathParts[pathParts.length - 1];
+        
+        // Load employee data
+        async function loadEmployee() {
+            try {
+                const response = await fetch(`/employee/${employeeId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('employee_id').textContent = data.employee_id || '-';
+                    document.getElementById('name').textContent = data.name || '-';
+                    document.getElementById('role').textContent = data.role || '-';
+                    document.getElementById('level').textContent = data.level || '-';
+                    document.getElementById('department').textContent = data.department || '-';
+                    
+                    const slackUserIdEl = document.getElementById('slack_user_id');
+                    if (data.slack_user_id) {
+                        slackUserIdEl.textContent = data.slack_user_id;
+                        slackUserIdEl.classList.remove('empty');
+                    } else {
+                        slackUserIdEl.textContent = 'Not provided';
+                        slackUserIdEl.classList.add('empty');
+                    }
+                    
+                    const backgroundInfoEl = document.getElementById('background_info');
+                    if (data.background_info) {
+                        backgroundInfoEl.textContent = data.background_info;
+                        backgroundInfoEl.classList.remove('empty');
+                    } else {
+                        backgroundInfoEl.textContent = 'Not provided';
+                        backgroundInfoEl.classList.add('empty');
+                    }
+                    
+                    const historyEl = document.getElementById('history_with_company');
+                    if (data.history_with_company) {
+                        historyEl.textContent = data.history_with_company;
+                        historyEl.classList.remove('empty');
+                    } else {
+                        historyEl.textContent = 'Not provided';
+                        historyEl.classList.add('empty');
+                    }
+                    
+                    document.getElementById('editBtn').href = `/employees/edit/${employeeId}`;
+                    
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('employee-info').style.display = 'block';
+                } else {
+                    document.getElementById('loading').style.display = 'none';
+                    showMessage('Error loading employee: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showMessage('Error loading employee: ' + error.message, 'error');
+            }
+        }
+        
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+        }
+        
+        // Load employee on page load
+        loadEmployee();
+    </script>
+</body>
+</html>
+

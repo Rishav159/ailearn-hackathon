@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .nav-links {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .add-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .add-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .events-table th,
+        .events-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .events-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        .events-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .event-title {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .event-details {
+            color: #666;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .event-id {
+            font-family: monospace;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-view {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .label-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+        
+        .processed-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .processed-badge.true {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .processed-badge.false {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Events</h1>
+        <p class="subtitle">Manage company events</p>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/employees">Employees</a>
+            <a href="/add-document">Add Document</a>
+            <a href="/view-documents">View Documents</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <a href="/events/add" class="add-button">+ Add New Event</a>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading events...</p>
+        </div>
+        
+        <div id="events-container" style="display: none;">
+            <table class="events-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Details</th>
+                        <th>Author</th>
+                        <th>Label</th>
+                        <th>Processed</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="events-tbody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <h2>No events found</h2>
+            <p>Get started by adding your first event.</p>
+        </div>
+    </div>
+    
+    <script>
+        async function loadEvents() {
+            const loading = document.getElementById('loading');
+            const container = document.getElementById('events-container');
+            const emptyState = document.getElementById('empty-state');
+            const tbody = document.getElementById('events-tbody');
+            
+            loading.style.display = 'block';
+            container.style.display = 'none';
+            emptyState.style.display = 'none';
+            
+            try {
+                const response = await fetch('/event');
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                
+                if (data.events && data.events.length > 0) {
+                    tbody.innerHTML = '';
+                    data.events.forEach(event => {
+                        const row = document.createElement('tr');
+                        const title = event.event_title || '<em>No title</em>';
+                        const details = event.event_details.length > 100 
+                            ? event.event_details.substring(0, 100) + '...' 
+                            : event.event_details;
+                        const label = event.label 
+                            ? `<span class="label-badge">${event.label}</span>` 
+                            : '-';
+                        
+                        const processed = event.processed 
+                            ? '<span class="processed-badge true">Yes</span>' 
+                            : '<span class="processed-badge false">No</span>';
+                        
+                        const author = event.author || '<em style="color: #999;">No author</em>';
+                        row.innerHTML = `
+                            <td class="event-title">${title}</td>
+                            <td class="event-details" title="${event.event_details}">${details}</td>
+                            <td>${author}</td>
+                            <td>${label}</td>
+                            <td>${processed}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="/events/view/${event.event_id}" class="btn btn-view">View</a>
+                                    <a href="/events/edit/${event.event_id}" class="btn btn-edit">Edit</a>
+                                    <button class="btn btn-delete" onclick="deleteEvent('${event.event_id}', '${event.event_title || 'Untitled Event'}')">Delete</button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                    container.style.display = 'block';
+                } else {
+                    emptyState.style.display = 'block';
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                showMessage('Error loading events: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteEvent(eventId, title) {
+            if (!confirm(`Are you sure you want to delete event "${title}" (${eventId})?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/event/${eventId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showMessage(`Event "${title}" deleted successfully`, 'success');
+                    loadEvents();
+                } else {
+                    const data = await response.json();
+                    showMessage('Error deleting event: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting event: ' + error.message, 'error');
+            }
+        }
+        
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Load events on page load
+        loadEvents();
+    </script>
+</body>
+</html>
+

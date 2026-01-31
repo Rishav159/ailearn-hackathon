@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Notification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .nav-links {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        label .required {
+            color: #ef4444;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .dropdown-container {
+            position: relative;
+        }
+        
+        .dropdown-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .dropdown-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dropdown-list.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dropdown-item.selected {
+            background: #e0e7ff;
+            font-weight: 500;
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+        
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Add Notification</h1>
+        <p class="subtitle">Create a new notification</p>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/notifications">Notifications</a>
+            <a href="/events">Events</a>
+            <a href="/employees">Employees</a>
+            <a href="/add-document">Add Document</a>
+            <a href="/view-documents">View Documents</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <form id="notificationForm">
+            <div class="form-group">
+                <label for="event_search">Event <span class="required">*</span></label>
+                <div class="dropdown-container">
+                    <input type="text" id="event_search" class="dropdown-input" placeholder="Search for an event..." autocomplete="off">
+                    <input type="hidden" id="event_id" class="hidden-input">
+                    <div id="event_dropdown" class="dropdown-list"></div>
+                </div>
+                <div class="help-text">Required - Search and select an event</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="user_search">User (Employee) <span class="required">*</span></label>
+                <div class="dropdown-container">
+                    <input type="text" id="user_search" class="dropdown-input" placeholder="Search for a user..." autocomplete="off">
+                    <input type="hidden" id="user_id" class="hidden-input">
+                    <div id="user_dropdown" class="dropdown-list"></div>
+                </div>
+                <div class="help-text">Required - Search and select a user (employee)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="text">Text <span class="required">*</span></label>
+                <textarea id="text" name="text" required placeholder="Enter notification text..."></textarea>
+                <div class="help-text">Required - Notification text content</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="importance">Importance</label>
+                <select id="importance" name="importance" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit;">
+                    <option value="">Select importance level (optional)</option>
+                    <option value="Important">Important</option>
+                    <option value="Good to know">Good to know</option>
+                    <option value="Not relevant">Not relevant</option>
+                    <option value="Noise">Noise</option>
+                </select>
+                <div class="help-text">Optional - Classification of notification importance</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="classification_reason">Classification Reason</label>
+                <textarea id="classification_reason" name="classification_reason" rows="4" placeholder="Enter the reasoning for the classification (optional)"></textarea>
+                <div class="help-text">Optional - Reasoning for the classification decision</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="processed">Processed</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="processed" name="processed">
+                    <span>Mark this notification as processed</span>
+                </div>
+                <div class="help-text">Check this box if the notification has been processed</div>
+            </div>
+            
+            <button type="submit" id="submitBtn">Create Notification</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Creating notification...</p>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('notificationForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        
+        let eventSearchTimeout;
+        let userSearchTimeout;
+        let selectedEvent = null;
+        let selectedUser = null;
+        
+        // Event search dropdown
+        const eventSearch = document.getElementById('event_search');
+        const eventIdInput = document.getElementById('event_id');
+        const eventDropdown = document.getElementById('event_dropdown');
+        
+        eventSearch.addEventListener('input', (e) => {
+            clearTimeout(eventSearchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 1) {
+                eventDropdown.classList.remove('show');
+                eventDropdown.innerHTML = '';
+                selectedEvent = null;
+                eventIdInput.value = '';
+                return;
+            }
+            
+            eventSearchTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/event/find?q=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    
+                    if (data.events && data.events.length > 0) {
+                        eventDropdown.innerHTML = '';
+                        data.events.forEach(event => {
+                            const item = document.createElement('div');
+                            item.className = 'dropdown-item';
+                            const title = event.event_title || 'No title';
+                            const preview = event.event_details.length > 50 
+                                ? event.event_details.substring(0, 50) + '...' 
+                                : event.event_details;
+                            item.innerHTML = `<strong>${title}</strong><br><small style="color: #666;">${preview}</small><br><small style="color: #999; font-family: monospace;">${event.event_id}</small>`;
+                            item.addEventListener('click', () => {
+                                selectedEvent = event;
+                                eventSearch.value = title;
+                                eventIdInput.value = event.event_id;
+                                eventDropdown.classList.remove('show');
+                            });
+                            eventDropdown.appendChild(item);
+                        });
+                        eventDropdown.classList.add('show');
+                    } else {
+                        eventDropdown.innerHTML = '<div class="dropdown-item" style="color: #999;">No events found</div>';
+                        eventDropdown.classList.add('show');
+                    }
+                } catch (error) {
+                    console.error('Error searching events:', error);
+                }
+            }, 300);
+        });
+        
+        // User search dropdown
+        const userSearch = document.getElementById('user_search');
+        const userIdInput = document.getElementById('user_id');
+        const userDropdown = document.getElementById('user_dropdown');
+        
+        userSearch.addEventListener('input', (e) => {
+            clearTimeout(userSearchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length < 1) {
+                userDropdown.classList.remove('show');
+                userDropdown.innerHTML = '';
+                selectedUser = null;
+                userIdInput.value = '';
+                return;
+            }
+            
+            userSearchTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/employee/find?q=${encodeURIComponent(query)}`);
+                    const data = await response.json();
+                    
+                    if (data.employees && data.employees.length > 0) {
+                        userDropdown.innerHTML = '';
+                        data.employees.forEach(employee => {
+                            const item = document.createElement('div');
+                            item.className = 'dropdown-item';
+                            item.innerHTML = `<strong>${employee.name}</strong> - ${employee.role}<br><small style="color: #999; font-family: monospace;">${employee.employee_id}</small>`;
+                            item.addEventListener('click', () => {
+                                selectedUser = employee;
+                                userSearch.value = `${employee.name} (${employee.employee_id})`;
+                                userIdInput.value = employee.employee_id;
+                                userDropdown.classList.remove('show');
+                            });
+                            userDropdown.appendChild(item);
+                        });
+                        userDropdown.classList.add('show');
+                    } else {
+                        userDropdown.innerHTML = '<div class="dropdown-item" style="color: #999;">No users found</div>';
+                        userDropdown.classList.add('show');
+                    }
+                } catch (error) {
+                    console.error('Error searching users:', error);
+                }
+            }, 300);
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown-container')) {
+                eventDropdown.classList.remove('show');
+                userDropdown.classList.remove('show');
+            }
+        });
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!eventIdInput.value) {
+                showMessage('Please select an event', 'error');
+                return;
+            }
+            
+            if (!userIdInput.value) {
+                showMessage('Please select a user', 'error');
+                return;
+            }
+            
+            loading.classList.add('show');
+            submitBtn.disabled = true;
+            hideMessage();
+            
+            const formData = {
+                event_id: eventIdInput.value,
+                user_id: userIdInput.value,
+                text: document.getElementById('text').value.trim(),
+                processed: document.getElementById('processed').checked
+            };
+            
+            const importance = document.getElementById('importance').value.trim();
+            if (importance) {
+                formData.importance = importance;
+            } else {
+                formData.importance = null;
+            }
+            
+            const classificationReason = document.getElementById('classification_reason').value.trim();
+            if (classificationReason) {
+                formData.classification_reason = classificationReason;
+            } else {
+                formData.classification_reason = null;
+            }
+            
+            try {
+                const response = await fetch('/notification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+                
+                if (response.ok) {
+                    showMessage('Notification created successfully!', 'success');
+                    form.reset();
+                    selectedEvent = null;
+                    selectedUser = null;
+                    eventIdInput.value = '';
+                    userIdInput.value = '';
+                    setTimeout(() => {
+                        window.location.href = '/notifications';
+                    }, 1500);
+                } else {
+                    showMessage('Error creating notification: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                loading.classList.remove('show');
+                submitBtn.disabled = false;
+                showMessage('Error creating notification: ' + error.message, 'error');
+            }
+        });
+        
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+        }
+        
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
+

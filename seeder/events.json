@@ -1,0 +1,62 @@
+[
+    {
+      "title": "New Hire Onboarding: India Marketing Hub",
+      "description": "Welcoming Anjali Rao to the Chennai office as a Regional Marketing Manager. Anjali will be leading our 'Data Culture' localized campaigns for the APAC market, reporting to the VP of Global Growth.",
+      "source": "Slack channel: #announce-india",
+      "label": "Hiring"
+    },
+    {
+      "title": "Q3 2026 Product Roadmap Release",
+      "description": "The Executive Leadership Team has approved the Q3 roadmap. Major milestones include the General Availability of 'Agent Studio' and deep-tier integration with Snowflake’s Horizon for enhanced automated governance.",
+      "source": "Q2 Global All-Hands Meeting",
+      "label": "Product Strategy"
+    },
+    {
+      "title": "Customer Feedback: Global Investment Bank",
+      "description": "During the quarterly business review, the client requested a more granular 'Trust Flag' system for their private sovereign cloud instance to satisfy new FINRA audit requirements.",
+      "source": "Customer Success CRM",
+      "label": "Customer Insight"
+    },
+    {
+      "title": "Agentic AI Hackathon Results",
+      "description": "First place goes to the 'Schema-Sleuth' project, an AI agent that automatically maps undocumented legacy NoSQL collections to the Business Glossary using existing query logs.",
+      "source": "Slack channel: #alation-labs-internal",
+      "label": "Innovation"
+    },
+    {
+      "title": "Security Alert: Mitigation of AWS Config Drift",
+      "description": "The DevOps team successfully resolved a configuration drift in the production EKS clusters that was causing intermittent latency in the 'Chat with Your Data' feature.",
+      "source": "Incident Response Log",
+      "label": "Infrastructure"
+    },
+    {
+      "title": "revAlation 2026 Conference Venue Secured",
+      "description": "We are excited to announce that revAlation 2026 will be held at the Moscone Center in San Francisco. This year’s theme is 'The Age of the Data Product.'",
+      "source": "Company-wide Email Update",
+      "label": "Events"
+    },
+    {
+      "title": "Policy Update: Mandatory AI Ethics Training",
+      "description": "In alignment with the EU AI Act, all engineering and product staff must complete the updated 'Responsible Metadata & AI' certification by the end of this month.",
+      "source": "Internal Compliance Portal",
+      "label": "Compliance"
+    },
+    {
+      "title": "Sales Win: Fintech Unicorn Expansion",
+      "description": "John Doe (GTM) closed a major expansion deal with a leading NYC fintech firm. They are upgrading to the full Data Intelligence Cloud to govern their new LLM training datasets.",
+      "source": "Slack channel: #sales-wins",
+      "label": "Revenue"
+    },
+    {
+      "title": "Culture Shift: 'Data Radical' Day",
+      "description": "This Friday is our quarterly 'Data Radical' day. No internal meetings are allowed; employees are encouraged to spend the day exploring new datasets in the Alation Marketplace.",
+      "source": "CEO Monthly Video Memo",
+      "label": "Culture"
+    },
+    {
+      "title": "Metadata Connector GA: MongoDB Atlas",
+      "description": "The new native connector for MongoDB Atlas is now in General Availability, allowing users to perform full lineage analysis across document-based data sources.",
+      "source": "Product Release Notes v2026.1",
+      "label": "Product Release"
+    }
+  ]

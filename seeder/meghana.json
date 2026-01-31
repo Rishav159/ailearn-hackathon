@@ -1,0 +1,54 @@
+{
+    "documents": [
+        {
+            "text": "Meghana is a Cloud DevOps Engineer at Alation, based out of the Chennai, India office. She specializes in building resilient, self-healing infrastructure for Alation’s Data Intelligence Cloud. A graduate of NIT Trichy, Meghana joined Alation as part of their 2023 expansion in India. She is a core member of the Platform Engineering team, where she advocates for 'GitOps' principles and works closely with global teams in Redwood City and London to maintain 99.99% uptime for production clusters.",
+            "metadata": {
+                "source": "meghana_profile.txt",
+                "title": "Employee Profile: Meghana",
+                "category": "HR_Basic_Info",
+                "author": "People Operations",
+                "employee_id": "AL-IN-442"
+            }
+        },
+        {
+            "text": "In her role as an Infrastructure-as-Code (IaC) specialist, Meghana supports several high-profile internal and external stakeholder groups. Her primary 'clients' are the Alation Engineering teams building 'Agentic' search features and 'Allie AI.' Additionally, she provides direct technical support for Alation’s Top 3 Public Sector accounts in Europe, ensuring their dedicated sovereign cloud instances meet stringent security and data residency requirements. She is the lead responder for the 'Alpha-Stripe' pod, managing their Jenkins and ArgoCD deployments.",
+            "metadata": {
+                "source": "stakeholder_portfolio_meg.txt",
+                "title": "Internal and External Stakeholders",
+                "category": "Engineering_Ops",
+                "author": "DevOps Leadership",
+                "employee_id": "AL-IN-442"
+            }
+        },
+        {
+            "text": "Meghana joined Alation in July 2023 as a Junior DevOps Engineer and was promoted to Cloud DevOps Engineer II within just 18 months. Her promotion was accelerated following her successful 'Zero-Downtime Migration' project, which moved 200+ microservices to a new Kubernetes-based architecture. She is a frequent contributor to the Alation 'Tech-Talk' series and was nominated for the 'Customer Impact' award in 2025 for her work in reducing CI/CD build times by 45%, significantly increasing developer velocity across the Chennai hub.",
+            "metadata": {
+                "source": "career_growth_meg.txt",
+                "title": "Career History and Milestones",
+                "category": "Employee_Development",
+                "author": "HR Strategy",
+                "employee_id": "AL-IN-442"
+            }
+        },
+        {
+            "text": "Meghana is an expert in Terraform, Kubernetes (EKS), and automated observability. Her most notable achievement is the development of the 'Sentinel-Bot,' an internal tool that uses Alation's own metadata to automatically tag and spin down orphaned cloud resources, saving the company over $150,000 in annual AWS costs. She also pioneered the 'Shift-Left Security' initiative within the India team, integrating Snyk and Prisma Cloud scanning directly into the build pipelines. She is the 'go-to' person for resolving complex Helm chart conflicts.",
+            "metadata": {
+                "source": "technical_expertise_meg.txt",
+                "title": "Technical Expertise and Contributions",
+                "category": "Professional_Records",
+                "author": "CTO Office",
+                "employee_id": "AL-IN-442"
+            }
+        },
+        {
+            "text": "Outside of automating the world, Meghana is an avid hiker and a regular at the Yelagiri and Nilgiri hills. In the office, she is known for her 'DevOps & Chai' sessions where she mentors junior engineers. She is a passionate advocate for Women in Tech and volunteers with local NGOs to teach Python to underprivileged students. Meghana is also a 'movie buff' who loves regional Indian cinema and maintains a highly curated 'Letterboxd' profile. She believes that the best code is written while listening to lo-fi hip-hop beats.",
+            "metadata": {
+                "source": "personal_life_meg.txt",
+                "title": "Personal Interests and Community",
+                "category": "Culture",
+                "author": "Internal Communications",
+                "employee_id": "AL-IN-442"
+            }
+        }
+    ]
+}

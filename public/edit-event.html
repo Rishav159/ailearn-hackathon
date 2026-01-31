@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .nav-links {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        label .required {
+            color: #ef4444;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .event-id-display {
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+            font-family: monospace;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Event</h1>
+        <p class="subtitle">Update event information</p>
+        
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/events">Events</a>
+            <a href="/employees">Employees</a>
+            <a href="/add-document">Add Document</a>
+            <a href="/view-documents">View Documents</a>
+        </div>
+        
+        <div id="message" class="message"></div>
+        
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading event data...</p>
+        </div>
+        
+        <form id="eventForm" style="display: none;">
+            <div class="form-group">
+                <label for="event_id">Event ID</label>
+                <div class="event-id-display" id="event_id_display"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="event_title">Event Title</label>
+                <input type="text" id="event_title" name="event_title">
+                <div class="help-text">Optional - A brief title for the event</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="event_details">Event Details <span class="required">*</span></label>
+                <textarea id="event_details" name="event_details" required></textarea>
+                <div class="help-text">Required - Detailed description of what happened</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="author">Author (Employee ID)</label>
+                <input type="text" id="author" name="author">
+                <div class="help-text">Optional - Employee ID of the person creating this event</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="label">Label</label>
+                <input type="text" id="label" name="label">
+                <div class="help-text">Optional - Category or label for the event</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="processed">Processed</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="processed" name="processed">
+                    <span>Mark this event as processed</span>
+                </div>
+                <div class="help-text">Check this box if the event has been processed</div>
+            </div>
+            
+            <button type="submit" id="submitBtn">Update Event</button>
+        </form>
+    </div>
+    
+    <script>
+        const form = document.getElementById('eventForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        
+        // Get event_id from URL
+        const pathParts = window.location.pathname.split('/');
+        const eventId = pathParts[pathParts.length - 1];
+        
+        // Load event data
+        async function loadEvent() {
+            try {
+                const response = await fetch(`/event/${eventId}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('event_id_display').textContent = data.event_id;
+                    document.getElementById('event_title').value = data.event_title || '';
+                    document.getElementById('event_details').value = data.event_details || '';
+                    document.getElementById('author').value = data.author || '';
+                    document.getElementById('label').value = data.label || '';
+                    document.getElementById('processed').checked = data.processed === true || data.processed === 'true';
+                    
+                    loading.style.display = 'none';
+                    form.style.display = 'block';
+                } else {
+                    loading.style.display = 'none';
+                    showMessage('Error loading event: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                showMessage('Error loading event: ' + error.message, 'error');
+            }
+        }
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            loading.style.display = 'block';
+            submitBtn.disabled = true;
+            hideMessage();
+            
+            const formData = {
+                event_details: document.getElementById('event_details').value.trim(),
+            };
+            
+            const eventTitle = document.getElementById('event_title').value.trim();
+            if (eventTitle) {
+                formData.event_title = eventTitle;
+            } else {
+                formData.event_title = null;
+            }
+            
+            const author = document.getElementById('author').value.trim();
+            if (author) {
+                formData.author = author;
+            } else {
+                formData.author = null;
+            }
+            
+            const label = document.getElementById('label').value.trim();
+            if (label) {
+                formData.label = label;
+            } else {
+                formData.label = null;
+            }
+            
+            formData.processed = document.getElementById('processed').checked;
+            
+            try {
+                const response = await fetch(`/event/${eventId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                if (response.ok) {
+                    showMessage('Event updated successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/events';
+                    }, 1500);
+                } else {
+                    showMessage('Error updating event: ' + (data.detail || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                showMessage('Error updating event: ' + error.message, 'error');
+            }
+        });
+        
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message ${type} show`;
+        }
+        
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.classList.remove('show');
+        }
+        
+        // Load event on page load
+        loadEvent();
+    </script>
+</body>
+</html>
+
