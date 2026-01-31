@@ -1,32 +1,26 @@
 """Example usage of the RAG agent."""
 from agent import get_agent
+import json
 
 # Initialize agent
 agent = get_agent()
 
-# Add some documents to the knowledge base
-documents = [
-    "Python is a high-level, interpreted programming language known for its simplicity.",
-    "FastAPI is a modern web framework for building APIs with Python based on standard Python type hints.",
-    "LangGraph is a library for building stateful, multi-actor applications with LLMs.",
-    "RAG (Retrieval-Augmented Generation) combines information retrieval with language generation."
-]
+# Example event to classify
+example_event = {
+    "title": "Company All-Hands Meeting",
+    "description": "Quarterly all-hands meeting scheduled for next Friday",
+    "source": "Internal",
+    "label": "Meeting"
+}
 
-print("Adding documents to knowledge base...")
-agent.add_documents(documents)
-print(f"Added {len(documents)} documents\n")
-
-# Chat with the agent
+# Example user ID
+user_id = "example_user"
 session_id = "example_session"
 
-queries = [
-    "What is Python?",
-    "Tell me about FastAPI",
-    "What is RAG?"
-]
+print("Classifying event for user...")
+print(f"Event: {json.dumps(example_event, indent=2)}")
+print(f"User ID: {user_id}\n")
 
-for query in queries:
-    print(f"User: {query}")
-    response = agent.invoke(query, session_id=session_id)
-    print(f"Agent: {response}\n")
+response = agent.invoke(example_event, user_id, session_id=session_id)
+print(f"Agent Response: {response}\n")
 

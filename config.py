@@ -11,10 +11,6 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-3.5-turbo"
     openai_api_key: Optional[str] = None
     
-    # Vector Store Configuration
-    vector_store_path: str = "./vector_store"
-    embedding_model: str = "text-embedding-3-small"  # OpenAI embedding model
-    
     # Database Configuration
     database_url: str = "sqlite:///./chat_history.db"
     

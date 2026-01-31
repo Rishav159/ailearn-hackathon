@@ -34,21 +34,6 @@ class ChatResponse(BaseModel):
     session_id: str = Field(..., description="Chat session identifier")
 
 
-class DocumentRequest(BaseModel):
-    """Request model for adding documents."""
-    texts: List[str] = Field(..., description="List of text documents to add")
-    metadatas: Optional[List[Dict[str, str]]] = Field(
-        default=None,
-        description="Optional metadata for each document"
-    )
-
-
-class DocumentResponse(BaseModel):
-    """Response model for adding documents."""
-    message: str = Field(..., description="Success message")
-    documents_added: int = Field(..., description="Number of documents added")
-
-
 class ChatHistoryResponse(BaseModel):
     """Response model for chat history."""
     session_id: str = Field(..., description="Chat session identifier")
@@ -58,23 +43,6 @@ class ChatHistoryResponse(BaseModel):
 class SessionListResponse(BaseModel):
     """Response model for session list."""
     sessions: List[str] = Field(..., description="List of session IDs")
-
-
-class DeleteDocumentsRequest(BaseModel):
-    """Request model for deleting documents."""
-    ids: List[str] = Field(..., description="List of document IDs to delete")
-
-
-class VectorStoreResponse(BaseModel):
-    """Response model for vector store operations."""
-    message: str = Field(..., description="Operation message")
-    success: bool = Field(..., description="Whether the operation was successful")
-
-
-class VectorStoreInfoResponse(BaseModel):
-    """Response model for vector store info."""
-    document_count: int = Field(..., description="Number of documents in the store")
-    persist_directory: str = Field(..., description="Path to the vector store")
 
 
 class CompanyEvent(BaseModel):
@@ -95,25 +63,6 @@ class ClassifyRequest(BaseModel):
 class ClassifyResponse(BaseModel):
     """Response model for classify endpoint."""
     classification: str = Field(..., description="Classification result from the agent")
-
-
-class EmployeeDocumentRequest(BaseModel):
-    """Request model for adding employee document."""
-    employee_id: str = Field(..., description="Employee ID")
-    title: str = Field(..., description="Document title")
-    text: str = Field(..., description="Document text content")
-
-
-class EmployeeDocumentResponse(BaseModel):
-    """Response model for employee document operations."""
-    message: str = Field(..., description="Success message")
-    document_id: Optional[str] = Field(default=None, description="Document ID if applicable")
-
-
-class EmployeeDocumentsResponse(BaseModel):
-    """Response model for getting employee documents."""
-    employee_id: str = Field(..., description="Employee ID")
-    documents: List[Dict[str, Any]] = Field(..., description="List of documents with metadata")
 
 
 # Employee CRUD Models
@@ -339,34 +288,6 @@ async def chat(
         raise HTTPException(status_code=500, detail=f"Error processing chat: {str(e)}")
 
 
-@app.post("/documents", response_model=DocumentResponse)
-async def add_documents(
-    request: DocumentRequest,
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Add documents to the knowledge base.
-    
-    Args:
-        request: Document request with texts and optional metadatas
-        agent: RAG agent instance
-    
-    Returns:
-        Response with number of documents added
-    """
-    try:
-        agent.add_documents(request.texts, request.metadatas)
-        return DocumentResponse(
-            message="Documents added successfully",
-            documents_added=len(request.texts)
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error adding documents: {str(e)}"
-        )
-
-
 @app.get("/chat/history/{session_id}", response_model=ChatHistoryResponse)
 async def get_chat_history(session_id: str):
     """
@@ -451,105 +372,6 @@ async def delete_session(session_id: str):
         )
 
 
-@app.delete("/documents", response_model=VectorStoreResponse)
-async def delete_documents(
-    request: DeleteDocumentsRequest,
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Delete documents from the vector store by IDs.
-    
-    Args:
-        request: Request with list of document IDs to delete
-        agent: RAG agent instance
-    
-    Returns:
-        Response indicating success or failure
-    """
-    try:
-        vector_store = agent.vector_store
-        success = vector_store.delete_documents(request.ids)
-        if success:
-            return VectorStoreResponse(
-                message=f"Successfully deleted {len(request.ids)} document(s)",
-                success=True
-            )
-        else:
-            raise HTTPException(
-                status_code=500,
-                detail="Failed to delete documents"
-            )
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error deleting documents: {str(e)}"
-        )
-
-
-@app.delete("/documents/reset", response_model=VectorStoreResponse)
-async def reset_vector_store(
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Reset the vector store by deleting all documents.
-    
-    Args:
-        agent: RAG agent instance
-    
-    Returns:
-        Response indicating success or failure
-    """
-    try:
-        vector_store = agent.vector_store
-        success = vector_store.reset()
-        if success:
-            return VectorStoreResponse(
-                message="Vector store reset successfully",
-                success=True
-            )
-        else:
-            raise HTTPException(
-                status_code=500,
-                detail="Failed to reset vector store"
-            )
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error resetting vector store: {str(e)}"
-        )
-
-
-@app.get("/documents/info", response_model=VectorStoreInfoResponse)
-async def get_vector_store_info(
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Get information about the vector store.
-    
-    Args:
-        agent: RAG agent instance
-    
-    Returns:
-        Vector store information
-    """
-    try:
-        vector_store = agent.vector_store
-        info = vector_store.get_collection_info()
-        return VectorStoreInfoResponse(
-            document_count=info["document_count"],
-            persist_directory=info["persist_directory"]
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error retrieving vector store info: {str(e)}"
-        )
-
-
 @app.post("/classify", response_model=ClassifyResponse)
 async def classify_event(
     request: ClassifyRequest,
@@ -589,120 +411,6 @@ async def classify_event(
             status_code=500,
             detail=f"Error classifying event: {str(e)}"
         )
-
-
-@app.post("/documents/employee", response_model=EmployeeDocumentResponse)
-async def add_employee_document(
-    request: EmployeeDocumentRequest,
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Add a document for a specific employee.
-    
-    Args:
-        request: Employee document request with employee_id, title, and text
-        agent: RAG agent instance
-    
-    Returns:
-        Response indicating success
-    """
-    try:
-        # Create metadata with employee_id and title
-        metadata = {
-            "employee_id": request.employee_id,
-            "title": request.title
-        }
-        
-        # Add the document
-        agent.add_documents([request.text], [metadata])
-        
-        return EmployeeDocumentResponse(
-            message="Employee document added successfully",
-            document_id=None
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error adding employee document: {str(e)}"
-        )
-
-
-@app.get("/documents/employee/{employee_id}", response_model=EmployeeDocumentsResponse)
-async def get_employee_documents(
-    employee_id: str,
-    agent: RAGAgent = Depends(get_agent_dependency)
-):
-    """
-    Get all documents for a specific employee.
-    
-    Args:
-        employee_id: Employee ID to filter by
-        agent: RAG agent instance
-    
-    Returns:
-        List of documents for the employee
-    """
-    try:
-        vector_store = agent.vector_store
-        documents = vector_store.get_documents_by_employee_id(employee_id)
-        
-        document_list = [
-            {
-                "content": doc.page_content,
-                "metadata": doc.metadata
-            }
-            for doc in documents
-        ]
-        
-        return EmployeeDocumentsResponse(
-            employee_id=employee_id,
-            documents=document_list
-        )
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error retrieving employee documents: {str(e)}"
-        )
-
-
-@app.get("/add-document", response_class=HTMLResponse)
-async def add_document_ui():
-    """Serve the add employee document UI."""
-    return get_add_document_ui()
-
-
-@app.get("/view-documents", response_class=HTMLResponse)
-async def view_documents_ui():
-    """Serve the view employee documents UI."""
-    return get_view_documents_ui()
-
-
-def get_add_document_ui() -> str:
-    """Get the HTML for the add document UI."""
-    current_dir = Path(__file__).parent
-    html_path = current_dir / "public" / "add-document.html"
-    
-    try:
-        with open(html_path, "r", encoding="utf-8") as f:
-            return f.read()
-    except FileNotFoundError:
-        return f"<html><body><h1>Error</h1><p>UI file not found at {html_path}</p></body></html>"
-    except Exception as e:
-        return f"<html><body><h1>Error</h1><p>Failed to load UI: {str(e)}</p></body></html>"
-
-
-def get_view_documents_ui() -> str:
-    """Get the HTML for the view documents UI."""
-    current_dir = Path(__file__).parent
-    html_path = current_dir / "public" / "view-documents.html"
-    
-    try:
-        with open(html_path, "r", encoding="utf-8") as f:
-            return f.read()
-    except FileNotFoundError:
-        return f"<html><body><h1>Error</h1><p>UI file not found at {html_path}</p></body></html>"
-    except Exception as e:
-        return f"<html><body><h1>Error</h1><p>Failed to load UI: {str(e)}</p></body></html>"
 
 
 # Employee CRUD Endpoints

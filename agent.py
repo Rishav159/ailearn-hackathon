@@ -4,7 +4,6 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, System
 from langgraph.graph import StateGraph, END
 from langgraph.graph.message import add_messages
 from llm_providers import get_llm_provider, LLMProvider
-from vector_store import get_vector_store
 from chat_persistence import get_chat_persistence
 from employee_db import get_employee_persistence
 import yaml
@@ -29,7 +28,6 @@ class RAGAgent:
             llm_provider: LLM provider instance (defaults to configured provider)
         """
         self.llm_provider = llm_provider or get_llm_provider()
-        self.vector_store = get_vector_store()
         self.chat_persistence = get_chat_persistence()
         
         # System prompt for the agent
@@ -42,14 +40,13 @@ class RAGAgent:
     
     def _retrieve_context(self, query: str, state: AgentState, k: int = 4) -> str:
         """
-        Retrieve relevant context from SQL database for user and vector store for company data.
-        First retrieves employee information from SQL database using user_id, then searches
-        documents with type="Company Data" from vector store.
+        Retrieve relevant context from SQL database for user.
+        Retrieves employee information from SQL database using user_id.
         
         Args:
             query: User query
             state: Agent state containing user_id
-            k: Number of documents to retrieve per search
+            k: Number of documents to retrieve per search (unused, kept for compatibility)
         
         Returns:
             Formatted context string
@@ -57,7 +54,7 @@ class RAGAgent:
         employee_id = state.get("user_id")
         context_parts = []
         
-        # First: Get employee information from SQL database
+        # Get employee information from SQL database
         if employee_id:
             employee_persistence = get_employee_persistence()
             employee = employee_persistence.get_employee(employee_id)
@@ -77,22 +74,6 @@ class RAGAgent:
                     employee_context.append(f"History with Company: {employee.history_with_company}")
                 
                 context_parts.append("\n".join(employee_context))
-        
-        # Second: Search documents with type="Company Data" from vector store
-        filter_company_data = {"type": "Company Data"}
-        docs_company_data = self.vector_store.similarity_search(
-            query, k=k, filter=filter_company_data
-        )
-        
-        if docs_company_data:
-            company_data_parts = []
-            for i, doc in enumerate(docs_company_data, 1):
-                content = doc.page_content
-                metadata = doc.metadata
-                company_data_parts.append(f"[Company Data Document {i}]\n{content}")
-                if metadata:
-                    company_data_parts.append(f"Metadata: {metadata}")
-            context_parts.append("\n\n".join(company_data_parts))
         
         if not context_parts:
             return "No relevant context found."
@@ -218,16 +199,6 @@ class RAGAgent:
         self.chat_persistence.add_message(session_id, "assistant", response)
         
         return response
-    
-    def add_documents(self, texts: List[str], metadatas: List[dict] = None):
-        """
-        Add documents to the knowledge base.
-        
-        Args:
-            texts: List of text documents
-            metadatas: Optional list of metadata dictionaries
-        """
-        self.vector_store.add_texts(texts, metadatas)
 
 
 # Global agent instance
