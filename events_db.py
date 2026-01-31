@@ -33,7 +33,7 @@ class EventPersistence:
             database_url: Database connection URL
         """
         self.database_url = database_url or settings.database_url
-        self.engine = create_engine(self.database_url, connect_args={"check_same_thread": False})
+        self.engine = create_engine(self.database_url)
         Base.metadata.create_all(bind=self.engine)
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         self._migrate_processed_column()
@@ -46,7 +46,7 @@ class EventPersistence:
         """
         Migrate the events table to make author column nullable if needed.
         This handles the case where the table was created with NOT NULL constraint.
-        SQLite doesn't support ALTER COLUMN, so we recreate the table.
+        PostgreSQL supports ALTER COLUMN, so we can modify the column directly.
         """
         from sqlalchemy import text
         
@@ -55,68 +55,33 @@ class EventPersistence:
             with self.engine.connect() as conn:
                 # Check if events table exists
                 result = conn.execute(text("""
-                    SELECT name FROM sqlite_master 
-                    WHERE type='table' AND name='events'
+                    SELECT table_name 
+                    FROM information_schema.tables 
+                    WHERE table_schema = 'public' AND table_name = 'events'
                 """))
                 if not result.fetchone():
                     return  # Table doesn't exist yet, will be created with correct schema
                 
-                # Get the CREATE TABLE statement to check current schema
+                # Check if author column exists and is NOT NULL
                 result = conn.execute(text("""
-                    SELECT sql FROM sqlite_master 
-                    WHERE type='table' AND name='events'
+                    SELECT is_nullable 
+                    FROM information_schema.columns 
+                    WHERE table_schema = 'public' 
+                    AND table_name = 'events' 
+                    AND column_name = 'author'
                 """))
-                create_sql_row = result.fetchone()
+                row = result.fetchone()
                 
-                if not create_sql_row or not create_sql_row[0]:
-                    return
+                if not row:
+                    return  # Column doesn't exist, will be created with correct schema
                 
-                create_sql = create_sql_row[0]
-                # Check if author column has NOT NULL constraint
-                import re
-                # Find the author column definition
-                author_pattern = r'\bauthor\s+[^,)]+'
-                match = re.search(author_pattern, create_sql, re.IGNORECASE)
-                
-                needs_migration = False
-                if match:
-                    author_def = match.group(0)
-                    # If NOT NULL is in the author column definition, we need to migrate
-                    if 'not null' in author_def.lower():
-                        needs_migration = True
-                
-                if not needs_migration:
+                if row[0] == 'YES':
                     return  # Already nullable, no migration needed
             
             # Perform migration with a transaction
             with self.engine.begin() as conn:
-                # Create new table with correct schema (author nullable)
-                conn.execute(text("""
-                    CREATE TABLE events_new (
-                        event_id TEXT NOT NULL PRIMARY KEY,
-                        event_title TEXT,
-                        event_details TEXT NOT NULL,
-                        author TEXT,
-                        label TEXT,
-                        FOREIGN KEY(author) REFERENCES employees(employee_id)
-                    )
-                """))
-                
-                # Copy data from old table
-                conn.execute(text("""
-                    INSERT INTO events_new (event_id, event_title, event_details, author, label)
-                    SELECT event_id, event_title, event_details, author, label
-                    FROM events
-                """))
-                
-                # Drop old table
-                conn.execute(text("DROP TABLE events"))
-                
-                # Rename new table
-                conn.execute(text("ALTER TABLE events_new RENAME TO events"))
-                
-                # Recreate index
-                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_events_author ON events(author)"))
+                # PostgreSQL supports ALTER COLUMN to make it nullable
+                conn.execute(text("ALTER TABLE events ALTER COLUMN author DROP NOT NULL"))
         except Exception as e:
             # If migration fails, log but don't crash
             import warnings
@@ -126,7 +91,7 @@ class EventPersistence:
     def _migrate_processed_column(self):
         """
         Migrate the events table to add processed column if it doesn't exist.
-        SQLite doesn't support ALTER COLUMN, so we recreate the table.
+        PostgreSQL supports ALTER TABLE ADD COLUMN, so we can add it directly.
         """
         from sqlalchemy import text
         
@@ -135,55 +100,31 @@ class EventPersistence:
             with self.engine.connect() as conn:
                 # Check if events table exists
                 result = conn.execute(text("""
-                    SELECT name FROM sqlite_master 
-                    WHERE type='table' AND name='events'
+                    SELECT table_name 
+                    FROM information_schema.tables 
+                    WHERE table_schema = 'public' AND table_name = 'events'
                 """))
                 if not result.fetchone():
                     return  # Table doesn't exist yet, will be created with correct schema
                 
                 # Check if processed column exists
-                result = conn.execute(text("PRAGMA table_info(events)"))
-                columns = result.fetchall()
-                processed_col = next((col for col in columns if col[1] == 'processed'), None)
-                
-                if processed_col is not None:
+                result = conn.execute(text("""
+                    SELECT column_name 
+                    FROM information_schema.columns 
+                    WHERE table_schema = 'public' 
+                    AND table_name = 'events' 
+                    AND column_name = 'processed'
+                """))
+                if result.fetchone():
                     return  # Column already exists, no migration needed
             
             # Perform migration with a transaction
             with self.engine.begin() as conn:
-                # Get current schema to preserve all columns
-                result = conn.execute(text("PRAGMA table_info(events)"))
-                columns = result.fetchall()
-                column_names = [col[1] for col in columns]
-                
-                # Create new table with correct schema (including processed column)
+                # PostgreSQL supports ALTER TABLE ADD COLUMN
                 conn.execute(text("""
-                    CREATE TABLE events_new (
-                        event_id TEXT NOT NULL PRIMARY KEY,
-                        event_title TEXT,
-                        event_details TEXT NOT NULL,
-                        author TEXT,
-                        label TEXT,
-                        processed INTEGER NOT NULL DEFAULT 0,
-                        FOREIGN KEY(author) REFERENCES employees(employee_id)
-                    )
+                    ALTER TABLE events 
+                    ADD COLUMN IF NOT EXISTS processed BOOLEAN NOT NULL DEFAULT FALSE
                 """))
-                
-                # Copy data from old table (set processed to 0 for existing records)
-                conn.execute(text("""
-                    INSERT INTO events_new (event_id, event_title, event_details, author, label, processed)
-                    SELECT event_id, event_title, event_details, author, label, 0
-                    FROM events
-                """))
-                
-                # Drop old table
-                conn.execute(text("DROP TABLE events"))
-                
-                # Rename new table
-                conn.execute(text("ALTER TABLE events_new RENAME TO events"))
-                
-                # Recreate index
-                conn.execute(text("CREATE INDEX IF NOT EXISTS ix_events_author ON events(author)"))
         except Exception as e:
             # If migration fails, log but don't crash
             import warnings

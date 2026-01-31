@@ -32,7 +32,7 @@ class EmployeePersistence:
             database_url: Database connection URL
         """
         self.database_url = database_url or settings.database_url
-        self.engine = create_engine(self.database_url, connect_args={"check_same_thread": False})
+        self.engine = create_engine(self.database_url)
         Base.metadata.create_all(bind=self.engine)
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
     

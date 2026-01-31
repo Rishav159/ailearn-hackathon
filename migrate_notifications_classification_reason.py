@@ -7,18 +7,19 @@ def migrate_notifications_classification_reason():
     """
     Migrate the notifications table to add classification_reason column.
     
-    SQLite supports ALTER TABLE ADD COLUMN for adding nullable columns,
+    PostgreSQL supports ALTER TABLE ADD COLUMN for adding nullable columns,
     so we can use that approach. If the column already exists, we skip.
     """
     database_url = settings.database_url
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    engine = create_engine(database_url)
     
     # First check if migration is needed (read-only operations)
     with engine.connect() as conn:
         # Check if notifications table exists
         result = conn.execute(text("""
-            SELECT name FROM sqlite_master 
-            WHERE type='table' AND name='notifications'
+            SELECT table_name 
+            FROM information_schema.tables 
+            WHERE table_schema = 'public' AND table_name = 'notifications'
         """))
         table_exists = result.fetchone() is not None
         
@@ -27,21 +28,24 @@ def migrate_notifications_classification_reason():
             return
         
         # Check if classification_reason column already exists
-        result = conn.execute(text("PRAGMA table_info(notifications)"))
-        columns = result.fetchall()
-        classification_reason_col = next((col for col in columns if col[1] == 'classification_reason'), None)
-        
-        if classification_reason_col is not None:
+        result = conn.execute(text("""
+            SELECT column_name 
+            FROM information_schema.columns 
+            WHERE table_schema = 'public' 
+            AND table_name = 'notifications' 
+            AND column_name = 'classification_reason'
+        """))
+        if result.fetchone() is not None:
             print("Classification_reason column already exists. No migration needed.")
             return
     
     # Now perform the migration
     print("Migrating notifications table to add classification_reason column...")
     with engine.begin() as conn:
-        # Add the classification_reason column (nullable Text)
+        # Add the classification_reason column (nullable TEXT)
         conn.execute(text("""
             ALTER TABLE notifications 
-            ADD COLUMN classification_reason TEXT
+            ADD COLUMN IF NOT EXISTS classification_reason TEXT
         """))
     
     print("Migration completed successfully!")

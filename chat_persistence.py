@@ -1,12 +1,11 @@
-"""Chat persistence layer using SQLite."""
+"""Chat persistence layer using PostgreSQL."""
 from sqlalchemy import create_engine, Column, String, Text, DateTime, Integer
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime
 from typing import List, Optional
 from config import settings
-
-Base = declarative_base()
+from db_base import Base
 
 
 class ChatMessage(Base):
@@ -31,7 +30,7 @@ class ChatPersistence:
             database_url: Database connection URL
         """
         self.database_url = database_url or settings.database_url
-        self.engine = create_engine(self.database_url, connect_args={"check_same_thread": False})
+        self.engine = create_engine(self.database_url)
         Base.metadata.create_all(bind=self.engine)
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
     

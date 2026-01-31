@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     openai_api_key: Optional[str] = None
     
     # Database Configuration
-    database_url: str = "sqlite:///./chat_history.db"
+    database_url: str = "postgresql://postgres:postgres@localhost:5432/ai_hackathon"
     
     # Server Configuration
     host: str = "0.0.0.0"
